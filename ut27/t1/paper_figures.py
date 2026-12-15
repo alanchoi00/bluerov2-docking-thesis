@@ -83,33 +83,33 @@ def fig_overswing(by, out):
 
 
 def fig_capture(by, out):
-    """Median entry offset (top) and median time to dock (bottom) per period: one plain line per configuration."""
-    short = {"A": "A reactive", "B": "B original", "Bgt": "B$_{\\mathrm{GT}}$ true velocity", "C": "C velocity-closed", "D": "D rescaled"}
-    style = {"A": ("C0", "s", "--", 1.2), "B": ("C1", "o", "--", 1.2), "Bgt": ("C2", "D", ":", 1.2), "C": ("C3", "^", "-", 2.0), "D": ("C4", "v", "-", 2.0)}
-    arms = [a for a in MAIN_ARMS if any(by[(a, p)] for p in PERIODS)]
+    """Entry offset (top) and time to dock (bottom) for the configurations that dock at every period.
+
+    Median line with a shaded min-to-max band. B and Bgt fail at short periods and are reported in the core table only.
+    """
+    style = {"A": ("C0", "s", "--", "A reactive"), "C": ("C3", "^", "-", "C velocity-closed"), "D": ("C4", "v", "-", "D rescaled")}
     xs = list(range(len(PERIODS)))
-    fig, ax = plt.subplots(2, 1, figsize=(3.5, 3.3), sharex=True)
-    for arm in arms:
-        col, mk, ls, lw = style[arm]
-        medc, medt = [], []
-        for p in PERIODS:
-            rs = by[(arm, p)]
-            cap = [abs(float(r["capture_lateral_m"])) * 100 for r in rs if r["capture_lateral_m"] not in ("nan", "")]
-            tdk = [float(r["t_dock_s"]) for r in rs if r["docked"] in ("True", "1", "true") and r["t_dock_s"] not in ("nan", "")]
-            medc.append(np.median(cap) if cap else np.nan); medt.append(np.median(tdk) if tdk else np.nan)
-        ax[0].plot(xs, medc, marker=mk, ls=ls, lw=lw, ms=4.5, color=col, label=short[arm])
-        ax[1].plot(xs, medt, marker=mk, ls=ls, lw=lw, ms=4.5, color=col)
+    fig, ax = plt.subplots(2, 1, figsize=(3.5, 3.1), sharex=True)
+    for arm, (col, mk, ls, lab) in style.items():
+        for a, key, scale, keep in ((ax[0], "capture_lateral_m", 100.0, lambda r: True),
+                                    (ax[1], "t_dock_s", 1.0, lambda r: r["docked"] in ("True", "1", "true"))):
+            med, lo, hi = [], [], []
+            for p in PERIODS:
+                v = [abs(float(r[key])) * scale for r in by[(arm, p)] if keep(r) and r[key] not in ("nan", "")]
+                med.append(np.median(v)); lo.append(min(v)); hi.append(max(v))
+            a.fill_between(xs, lo, hi, color=col, alpha=0.18, lw=0)
+            a.plot(xs, med, marker=mk, ls=ls, lw=1.3, ms=2.8, color=col, label=lab)
     ax[0].axhline(3.0, color="0.35", lw=0.7, ls="-.")
-    ax[0].text(-0.1, 6.2, "dash-dot line: 3 cm docking tolerance", fontsize=7.5, color="0.25", ha="left", va="top")
-    ax[0].set_ylabel("median entry\noffset [cm]", fontsize=9); ax[0].set_ylim(0, 6.5)
-    ax[1].set_ylabel("median time\nto dock [s]", fontsize=9); ax[1].set_ylim(0, 90)
+    ax[0].text(-0.1, 7.6, "dash-dot line: 3 cm docking tolerance", fontsize=7.5, color="0.25", va="top")
+    ax[0].set_ylabel("entry offset [cm]", fontsize=9); ax[0].set_ylim(0, 8)
+    ax[1].set_ylabel("time to dock [s]", fontsize=9); ax[1].set_ylim(0, 105)
     ax[1].set_xlabel("sway period [s]", fontsize=9)
     ax[1].set_xticks(xs); ax[1].set_xticklabels([str(p) for p in PERIODS])
     for a in ax:
         a.grid(lw=0.3); a.tick_params(labelsize=8.5)
     handles, labels = ax[0].get_legend_handles_labels()
-    fig.legend(handles, labels, fontsize=7.5, loc="upper center", ncol=2, frameon=False, handlelength=2.6, columnspacing=1.0, labelspacing=0.25)
-    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.85)); fig.savefig(out, dpi=250); plt.close(fig)
+    fig.legend(handles, labels, fontsize=7.5, loc="upper center", ncol=3, frameon=False, handlelength=2.2, columnspacing=0.9)
+    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.92)); fig.savefig(out, dpi=250); plt.close(fig)
 
 
 def fig_prefix_sweep(path, out):
