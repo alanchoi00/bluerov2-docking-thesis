@@ -83,7 +83,9 @@ def fig_overswing(by, out):
 
 
 def fig_capture(by, out):
-    fig, ax = plt.subplots(1, 2, figsize=(7.0, 2.7))
+    """Entry offset (top) and time to dock (bottom), stacked so the text is legible at one column width."""
+    short = {"A": "A reactive", "B": "B original", "Bgt": "B$_{\\mathrm{GT}}$ true velocity", "C": "C velocity-closed", "D": "D rescaled"}
+    fig, ax = plt.subplots(2, 1, figsize=(3.5, 3.35), sharex=True)
     marks = {"A": "s", "B": "o", "Bgt": "D", "C": "^", "D": "v", "Cnone": "P", "Cgains": "*", "Cnoff": "X"}
     for arm in [a for a in MAIN_ARMS if any(by[(a, p)] for p in PERIODS)]:
         cap = [[abs(float(r["capture_lateral_m"])) * 100 for r in by[(arm, p)] if r["capture_lateral_m"] not in ("nan", "")] for p in PERIODS]
@@ -91,19 +93,22 @@ def fig_capture(by, out):
         for a, series in zip(ax, (cap, tdk)):
             med = [np.median(v) if v else np.nan for v in series]
             lo = [np.min(v) if v else np.nan for v in series]; hi = [np.max(v) if v else np.nan for v in series]
-            a.errorbar(PERIODS, med, yerr=[np.array(med) - np.array(lo), np.array(hi) - np.array(med)], fmt=marks[arm] + "-", ms=4, capsize=2, lw=0.8, label=NAMES[arm])
-    ax[0].set_ylabel("entry-plane lateral offset [cm]"); ax[1].set_ylabel("time to seat [s]")
+            a.errorbar(PERIODS, med, yerr=[np.array(med) - np.array(lo), np.array(hi) - np.array(med)], fmt=marks[arm] + "-", ms=4.5, capsize=2.5, lw=1.0, label=short[arm])
+    ax[0].set_ylabel("entry offset [cm]", fontsize=9); ax[1].set_ylabel("time to dock [s]", fontsize=9)
+    ax[1].set_xlabel("sway period [s]", fontsize=9)
     for a in ax:
-        a.set_xlabel("sway period [s]"); a.set_xticks(PERIODS); a.invert_xaxis(); a.grid(lw=0.3)
-    for arm in ARMS:
+        a.set_xticks(PERIODS); a.grid(lw=0.3); a.tick_params(labelsize=8.5)
+    ax[1].invert_xaxis()
+    for arm in MAIN_ARMS:
         for p in PERIODS:
             rs = [r for r in by[(arm, p)] if r["outcome"] == "CONTACT" and r["capture_lateral_m"] not in ("nan", "")]
             if rs:
-                ax[0].plot([p] * len(rs), [abs(float(r["capture_lateral_m"])) * 100 for r in rs], marks[arm], ms=4, mfc="white", mec="k", mew=0.6, lw=0)
-    ax[0].plot([], [], "o", ms=4, mfc="white", mec="k", mew=0.6, lw=0, label="contact trial")
-    ax[0].axhline(3.0, color="grey", lw=0.6, ls=":"); ax[0].text(6.2, 3.15, "seat tolerance", fontsize=6, color="grey", ha="right")
-    ax[0].legend(fontsize=6, loc="upper left", framealpha=0.9)
-    fig.tight_layout(); fig.savefig(out, dpi=200); plt.close(fig)
+                ax[0].plot([p] * len(rs), [abs(float(r["capture_lateral_m"])) * 100 for r in rs], marks[arm], ms=4.5, mfc="white", mec="k", mew=0.7, lw=0)
+    ax[0].plot([], [], "o", ms=4.5, mfc="white", mec="k", mew=0.7, lw=0, label="contact trial")
+    ax[0].axhline(3.0, color="grey", lw=0.7, ls=":"); ax[0].text(19.8, 6.3, "dotted line: 3 cm docking tolerance", fontsize=7.5, color="dimgrey", ha="left")
+    handles, labels = ax[0].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=7.5, loc="upper center", ncol=2, frameon=False, handlelength=1.6, columnspacing=1.0, labelspacing=0.25)
+    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.855)); fig.savefig(out, dpi=250); plt.close(fig)
 
 
 def fig_prefix_sweep(path, out):
