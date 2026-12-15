@@ -8,7 +8,7 @@ Section~\ref{sec:failure} identified two problems: the scaling between the estim
 \begin{figure}[t]
   \centering
   \resizebox{\columnwidth}{!}{\input{figures/tikz/control-laws}}
-  \caption{The two feedforward control laws. Open loop (configurations B, \Bgt{} and D): the dock velocity is multiplied by $K_{ff}$ and added to the effort command, and the vehicle's response is not measured. The three configurations differ only in the velocity source and the gain. Closed loop (configuration C): the position feedback, in velocity units, and the dock velocity form the setpoint of a PI loop on the measured navigation velocity, with a model feedforward of $1/g$. The shaded blocks are the conversions tested in Table~\ref{tab:ablation}.}
+  \caption{The open-loop and closed-loop feedforward laws. Shaded blocks are the conversions tested in Table~\ref{tab:ablation}.}
   \label{fig:laws}
 \end{figure}
 
