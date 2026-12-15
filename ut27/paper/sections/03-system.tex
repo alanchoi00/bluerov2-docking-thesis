@@ -20,7 +20,7 @@ The vehicle is a BlueROV2 Heavy in Gazebo (gz-sim~8, DART physics, Fig.~\ref{fig
   \footnotesize\setlength{\tabcolsep}{3pt}
   \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
     \toprule
-    Config. & Filter regime & Feedforward source & Control law and gain \\
+    Config. & Filter setting & Feedforward source & Control law and gain \\
     \midrule
     A reactive & static, $v$ pinned & none & -- \\
     B original & sway & $\hat{v}_d$ & open loop into effort, 0.6 coarse / 1.0 fine \\
@@ -40,10 +40,10 @@ The vehicle is a BlueROV2 Heavy in Gazebo (gz-sim~8, DART physics, Fig.~\ref{fig
     \toprule
     Markers & 9 ArUco, sides 200, 100 and 47.5~mm; consensus 8$^\circ$, at least 3 agreeing \\
     Filter & 30~Hz predict, $\chi^2$ gate 18.5 (3 dof, 99.9~\%), init on 2 markers \\
-    Sway regime & $\sigma_a = 0.16$~m/s$^2$ ($\sqrt{\mathrm{Hz}}$ implied), $|\hat{v}_d| \le 0.2$~m/s \\
+    Sway setting & $\sigma_a = 0.16$~m/s$^2$ ($\sqrt{\mathrm{Hz}}$ implied), $|\hat{v}_d| \le 0.2$~m/s \\
     Health & healthy: age $<$ 0.5~s and $\sigma_p <$ 0.02~m; stale: age $>$ 3~s or $\sigma_p >$ 0.15~m \\
     Coarse PD & $K_p$ surge 1.0, sway 0.5, heave 2.0, yaw 1.0; $K_d$ sway 0.3; caps 0.3, 0.3, 0.4 units (0.8, 0.8, 1.1~m/s) \\
-    Standoff and handoff & 1~m out; position 0.10~m, boresight 0.08~m, yaw 0.10~rad, relative speed $<$ 0.15~m/s (EMA 0.3), 10 cycles at 20~Hz \\
+    Standoff and handoff & 1~m out; position 0.10~m, boresight 0.08~m, yaw 0.10~rad, relative speed $<$ 0.15~m/s (exponential average, 0.3), 10 cycles at 20~Hz \\
     Fine PD & $K_p$ surge 0.4, sway 0.8, heave 2.0, yaw 1.0; $K_d$ surge 0.8, sway 0.3; caps 0.07, 0.15, 0.3 units (0.19, 0.4, 0.8~m/s); ramp floor 0.02 units (0.054~m/s) \\
     Align and dock & lateral 0.03, vertical 0.025, yaw 0.05~rad; docked at 0.10~m, 0.03~m, 0.05~rad, 10 cycles \\
     Feedforward & clamp 0.25~m/s; coarse ramp 1.5 to 0.3~m; degraded gain 0.5; supervisor 10~Hz, demote after 2~s of loss \\
