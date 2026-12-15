@@ -83,32 +83,43 @@ def fig_overswing(by, out):
 
 
 def fig_capture(by, out):
-    """Entry offset (top) and time to dock (bottom), stacked so the text is legible at one column width."""
+    """Entry offset (top) and time to dock (bottom). One marker per trial, grouped by period, so nothing overlaps."""
     short = {"A": "A reactive", "B": "B original", "Bgt": "B$_{\\mathrm{GT}}$ true velocity", "C": "C velocity-closed", "D": "D rescaled"}
-    fig, ax = plt.subplots(2, 1, figsize=(3.5, 3.35), sharex=True)
-    marks = {"A": "s", "B": "o", "Bgt": "D", "C": "^", "D": "v", "Cnone": "P", "Cgains": "*", "Cnoff": "X"}
-    for arm in [a for a in MAIN_ARMS if any(by[(a, p)] for p in PERIODS)]:
-        cap = [[abs(float(r["capture_lateral_m"])) * 100 for r in by[(arm, p)] if r["capture_lateral_m"] not in ("nan", "")] for p in PERIODS]
-        tdk = [[float(r["t_dock_s"]) for r in by[(arm, p)] if r["docked"] in ("True", "1", "true") and r["t_dock_s"] not in ("nan", "")] for p in PERIODS]
-        for a, series in zip(ax, (cap, tdk)):
-            med = [np.median(v) if v else np.nan for v in series]
-            lo = [np.min(v) if v else np.nan for v in series]; hi = [np.max(v) if v else np.nan for v in series]
-            a.errorbar(PERIODS, med, yerr=[np.array(med) - np.array(lo), np.array(hi) - np.array(med)], fmt=marks[arm] + "-", ms=4.5, capsize=2.5, lw=1.0, label=short[arm])
-    ax[0].set_ylabel("entry offset [cm]", fontsize=9); ax[1].set_ylabel("time to dock [s]", fontsize=9)
-    ax[1].set_xlabel("sway period [s]", fontsize=9)
+    marks = {"A": "s", "B": "o", "Bgt": "D", "C": "^", "D": "v"}
+    cols = {"A": "C0", "B": "C1", "Bgt": "C2", "C": "C3", "D": "C4"}
+    arms = [a for a in MAIN_ARMS if any(by[(a, p)] for p in PERIODS)]
+    dodge = {a: (k - (len(arms) - 1) / 2) * 0.16 for k, a in enumerate(arms)}
+    fig, ax = plt.subplots(2, 1, figsize=(3.5, 3.5), sharex=True)
     for a in ax:
-        a.set_xticks(PERIODS); a.grid(lw=0.3); a.tick_params(labelsize=8.5)
-    ax[1].invert_xaxis()
-    for arm in MAIN_ARMS:
-        for p in PERIODS:
-            rs = [r for r in by[(arm, p)] if r["outcome"] == "CONTACT" and r["capture_lateral_m"] not in ("nan", "")]
-            if rs:
-                ax[0].plot([p] * len(rs), [abs(float(r["capture_lateral_m"])) * 100 for r in rs], marks[arm], ms=4.5, mfc="white", mec="k", mew=0.7, lw=0)
-    ax[0].plot([], [], "o", ms=4.5, mfc="white", mec="k", mew=0.7, lw=0, label="contact trial")
-    ax[0].axhline(3.0, color="grey", lw=0.7, ls=":"); ax[0].text(19.8, 6.3, "dotted line: 3 cm docking tolerance", fontsize=7.5, color="dimgrey", ha="left")
+        for x in range(len(PERIODS)):
+            if x % 2 == 0:
+                a.axvspan(x - 0.5, x + 0.5, color="0.94", lw=0, zorder=0)
+    for arm in arms:
+        medc, medt = [], []
+        for x, p in enumerate(PERIODS):
+            rs = by[(arm, p)]
+            cap = [(abs(float(r["capture_lateral_m"])) * 100, r["outcome"] == "CONTACT") for r in rs if r["capture_lateral_m"] not in ("nan", "")]
+            tdk = [float(r["t_dock_s"]) for r in rs if r["docked"] in ("True", "1", "true") and r["t_dock_s"] not in ("nan", "")]
+            for v, contact in cap:
+                ax[0].plot(x + dodge[arm], v, marks[arm], ms=3.6, mfc="white" if contact else cols[arm], mec=cols[arm], mew=0.9, zorder=3)
+            for v in tdk:
+                ax[1].plot(x + dodge[arm], v, marks[arm], ms=3.6, mfc=cols[arm], mec=cols[arm], mew=0.9, zorder=3)
+            medc.append(np.median([v for v, _ in cap]) if cap else np.nan); medt.append(np.median(tdk) if tdk else np.nan)
+        xs = [x + dodge[arm] for x in range(len(PERIODS))]
+        ax[0].plot([], [], marks[arm], color=cols[arm], ms=4, lw=0, label=short[arm])
+    ax[0].plot([], [], "o", ms=4, mfc="white", mec="k", mew=0.9, lw=0, label="hollow: contact")
+    ax[0].axhline(3.0, color="k", lw=0.7, ls="--", zorder=1)
+    ax[0].text(-0.45, 9.6, "dashed: 3 cm docking tolerance", fontsize=7.5, color="k", ha="left", va="top")
+    ax[0].set_ylabel("entry offset [cm]", fontsize=9); ax[0].set_ylim(-0.4, 10)
+    ax[1].set_ylabel("time to dock [s]", fontsize=9); ax[1].set_yscale("log")
+    ax[1].set_yticks([20, 50, 100, 200]); ax[1].set_yticklabels(["20", "50", "100", "200"]); ax[1].minorticks_off(); ax[1].set_ylim(14, 230)
+    ax[1].set_xlabel("sway period [s]", fontsize=9)
+    ax[1].set_xticks(range(len(PERIODS))); ax[1].set_xticklabels([str(p) for p in PERIODS]); ax[1].set_xlim(-0.5, len(PERIODS) - 0.5)
+    for a in ax:
+        a.grid(axis="y", lw=0.3); a.tick_params(labelsize=8.5)
     handles, labels = ax[0].get_legend_handles_labels()
-    fig.legend(handles, labels, fontsize=7.5, loc="upper center", ncol=2, frameon=False, handlelength=1.6, columnspacing=1.0, labelspacing=0.25)
-    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.855)); fig.savefig(out, dpi=250); plt.close(fig)
+    fig.legend(handles, labels, fontsize=7.5, loc="upper center", ncol=2, frameon=False, handlelength=1.0, columnspacing=1.0, labelspacing=0.25, handletextpad=0.3)
+    fig.tight_layout(pad=0.3, rect=(0, 0, 1, 0.86)); fig.savefig(out, dpi=250); plt.close(fig)
 
 
 def fig_prefix_sweep(path, out):
