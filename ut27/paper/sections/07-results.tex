@@ -1,15 +1,16 @@
 \section{Results}
 \label{sec:results}
 
-All five arms and the three ablation variants were run on one host and one code revision: 93 core trials of the five arms, three start phases per cell with six for arm B at 8~s, 55 core trials of the ablation variants, and 126 trials under navigation error. The 90 velocity-noise trials of arm C ran afterwards on the same host, with the ping-rate hold added to the error injector and the controllers unchanged. The per-trial metrics and the scripts are in the companion repository \cite{choi2026code}.
+All five configurations and the three variants of C were run on one computer and one code revision. There were 93 core trials of the five configurations (three start phases at each period, and six for B at 8~s), 55 core trials of the variants, and 126 trials with navigation error. The 90 velocity-noise trials of configuration C were run afterwards on the same computer. For these, sampling at the ping rate was added to the navigation error injector and the controllers were unchanged. The per-trial metrics and the analysis scripts are in the companion repository \cite{choi2026code}.
 
 \subsection{Docking envelope}
 
-Table~\ref{tab:core} gives the envelope. The reactive baseline docks at every period, but at 8 and 6~s three of its six trials cross the aperture boundary before latching, with lateral offsets of 1 to 7.5~cm (Fig.~\ref{fig:capture}), and its seat times rise from about 20~s to 76 to 80~s. On the first host it was clean in all three trials at 8~s, which three trials per cell cannot resolve. The original feedforward reproduces the envelope of Section~\ref{sec:failure} within one trial: clean to 16~s, a contact at 12~s, one loss at 10~s, and no seat in any of nine trials at 8 and 6~s. The oracle docks at every phase from 20 to 8~s, cleanly except once at 8~s, and fails all three phases at 6~s. Both repairs dock without contact in all 18 trials at every period including 6~s, a 95~percent Wilson interval of 0.82 to 1.0 on each contact-free rate; pooled over both repairs and over 8 and 6~s they dock in 12 of 12 trials against 0 of 9 for the original design ($p < 10^{-4}$; 6 of 6 against 0 of 9 for either repair alone, $p = 2 \times 10^{-4}$).
+Table~\ref{tab:core} gives the results of the core sweep. The reactive baseline (A) docked at every period. At 8 and 6~s, three of its six trials crossed the aperture boundary before docking, with lateral offsets of 1 to 7.5~cm (Fig.~\ref{fig:capture}), and its docking time rose from about 20~s to 76 to 80~s. In the earlier sweep of Section~\ref{sec:failure} all three baseline trials at 8~s were contact-free, a difference that three trials cannot resolve. The original design (B) reproduced the result of Section~\ref{sec:failure} to within one trial. It was contact-free down to 16~s, had one contact at 12~s and one failure at 10~s, and did not dock in any of nine trials at 8 and 6~s. With the true dock velocity (\Bgt) it docked in every trial from 20 to 8~s, with one contact at 8~s, and failed in all three trials at 6~s.
 
+Both corrected controllers (C and D) docked without contact in all 18 trials, including those at 6~s. The 95~percent Wilson interval on each contact-free rate is 0.82 to 1.0. At 8 and 6~s the two corrected controllers together docked in 12 of 12 trials, against 0 of 9 for the original design ($p < 10^{-4}$). Either corrected controller alone docked in 6 of 6 against 0 of 9 ($p = 2 \times 10^{-4}$).
 
 \begin{table}[t]
-  \caption{Core sweep, 93 trials of the five arms. Docked (of which without contact) out of three trials per cell unless stated; median over the cell of the lateral offset at the entry plane, over the trials that crossed it; median time to seat over the docked trials. Generated from the per-trial metrics by the same script as Figs.~\ref{fig:overswing} and~\ref{fig:capture}.}
+  \caption{Core sweep, 93 trials of the five configurations. Top: trials docked, with contact-free trials in brackets, out of three at each period unless stated. Middle: median lateral offset at the entry plane over the trials that crossed it. Bottom: median time to dock over the docked trials.}
   \label{tab:core}
   \centering
   \footnotesize\setlength{\tabcolsep}{2.6pt}
@@ -29,66 +30,83 @@ Table~\ref{tab:core} gives the envelope. The reactive baseline docks at every pe
     C offset [cm] & 0.1 & 0.3 & 0.1 & 0.6 & 0.5 & 0.1 \\
     D offset [cm] & 0.6 & 0.6 & 1.0 & 0.6 & 2.3 & 1.5 \\
     \midrule
-    A seat time [s] & 18 & 20 & 20 & 22 & 80 & 76 \\
-    B seat time [s] & 23 & 27 & 34 & 37 & -- & -- \\
-    \Bgt{} seat time [s] & 29 & 27 & 34 & 39 & 56 & -- \\
-    C seat time [s] & 19 & 24 & 19 & 20 & 18 & 21 \\
-    D seat time [s] & 22 & 21 & 20 & 21 & 19 & 24 \\
+    A time to dock [s] & 18 & 20 & 20 & 22 & 80 & 76 \\
+    B time to dock [s] & 23 & 27 & 34 & 37 & -- & -- \\
+    \Bgt{} time to dock [s] & 29 & 27 & 34 & 39 & 56 & -- \\
+    C time to dock [s] & 19 & 24 & 19 & 20 & 18 & 21 \\
+    D time to dock [s] & 22 & 21 & 20 & 21 & 19 & 24 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{table}[t]
-  \caption{Ablation of arm C's unit conversions, 55 core trials and 54 under navigation error. Each row adds one conversion to the row above; the last row is arm C, and the model feedforward is the $v_{\mathrm{ref}}/g$ term of Eq.~\eqref{eq:vloop}. Contact-free docks over the core trials (19 for the first row, which has four at 8~s), median seat time over 20 to 8~s, largest entry-plane offset, and docks in the navigation sweep.}
+  \caption{Effect of the unit conversions of configuration C, from 55 core trials and 54 trials with navigation error. Each row adds one conversion to the row above, and the last row is configuration C. Columns: contact-free docks in the core sweep (the first row has 19 trials, with four at 8~s), median time to dock from 20 to 8~s, largest entry-plane offset, and docks in the navigation sweep.}
   \label{tab:ablation}
   \centering
   \footnotesize\setlength{\tabcolsep}{2pt}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
-    Variant & Clean & Seat [s] & Max off. & Nav. \\
+    Variant & Contact-free & Time [s] & Max. offset & Nav. \\
     \midrule
     nothing converted & 17 of 19 & 39 to 47 & 2.6~cm & 17 of 18 \\
     + position gains $\times g$ & 18 of 18 & 41 to 43 & 1.8~cm & 17 of 18 \\
     + speed limits $\times g$ & 16 of 18 & 16 to 18 & 1.1~cm & 15 of 18 \\
-    + model feedforward (arm C) & 18 of 18 & 18 to 24 & 0.8~cm & 16 of 18 \\
+    + model feedforward (C) & 18 of 18 & 18 to 24 & 0.8~cm & 16 of 18 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\subsection{Over-swing against the loop model}
+\subsection{Over-swing and the loop model}
 
-Fig.~\ref{fig:overswing} plots the vehicle-to-dock lateral amplitude ratio, taken over the samples with a marker measurement, against sway frequency, with the loop model of Section~\ref{sec:failure} Eq.~\eqref{eq:loop}, evaluated on the identified plant ($g = 2.7$, $T = 0.4$~s) and the fine-phase position gains. The original feedforward and the oracle lie on the same curve, 1.0 at 20~s rising to 1.5 to 1.6 at 8~s and 1.8 to 1.9 at 6~s, their medians within 0.1 of each other at every period. The model at unit feedforward gain reproduces the slope and the short-period values (1.47 predicted against 1.5 to 1.7 measured at 8~s; 1.67 against 1.7 to 1.9 at 6~s) and over-predicts by about 0.1 at the long periods, where the coarse ramp holds the feedforward below unit gain. Since the oracle feeds the true velocity, the coincidence of the two curves places the over-swing in the open-loop law and the plant. The reactive baseline has medians of 0.89 to 0.96, the velocity-closed feedforward 0.91 to 1.06 (individual trials 0.91 to 1.13), and the rescaled open-loop arm 0.92 to 1.18, against 1.02 to 1.12 from the same model at $K_{ff}\,g = 1$: with the gain corrected the open-loop law tracks the dock, so the gain, and not the open-loop structure, set the over-swing.
+The over-swing ratio was compared with the loop model of Eq.~\eqref{eq:loop}, evaluated with the identified plant and the fine-phase position gains. For B and \Bgt{} the median ratio rose from 1.0 at 20~s to 1.5 to 1.6 at 8~s and 1.8 to 1.9 at 6~s, and the two medians were within 0.1 of each other at every period. Because \Bgt{} uses the true velocity, the over-swing comes from the open-loop law and the plant, and not from the estimate. The model with unit feedforward gain predicted 1.47 at 8~s and 1.67 at 6~s. The median ratios of the other configurations were close to one: 0.89 to 0.96 for the baseline, 0.91 to 1.06 for C and 0.92 to 1.18 for D, for which the model gives 1.02 to 1.12. With the gain corrected, the open-loop law tracked the dock, so the over-swing was caused by the gain and not by the open-loop structure.
 
-\begin{figure}[t]
-  \centerline{\includegraphics[width=0.52\columnwidth]{figures/overswing_vs_frequency.png}}
-  \caption{Vehicle-to-dock lateral amplitude ratio, the ratio of lateral standard deviations over the samples with a marker measurement (median and range over phases), against the loop model of Section~\ref{sec:failure} on the identified plant, at unit feedforward gain (fine phase) and 0.6 (coarse phase); at $K_{ff}\,g = 1$ the model gives 1.02 to 1.12.}
-  \label{fig:overswing}
-\end{figure}
+\subsection{Entry offset and time to dock}
 
-\subsection{Capture quality and time to seat}
-
-The offset at the entry plane and the time to seat (Fig.~\ref{fig:capture}, Table~\ref{tab:core}) separate the arms that dock. The velocity-closed feedforward has the smallest median offsets at five of the six periods (at 10~s the original design's 0.3~cm median includes a contact trial), 0.1 to 0.6~cm with no trial over 0.8~cm, against 0.6 to 2.3~cm for the rescaled arm and 0.2 to 3.4~cm for the baseline; every trial of both repairs is inside the 3~cm seat tolerance. The oracle, with the true velocity but the open-loop law, crosses the entry plane with median offsets of 1.9 to 5.7~cm, larger than the baseline's at every period: an accurate feedforward through a mis-scaled law is worse at the entry plane than none. The two repairs seat at the same speed, medians of 18 to 24~s for the velocity-closed arm (one trial 35~s) and 19 to 24~s for the rescaled arm, against 18 to 22~s for the baseline from 20 to 10~s, rising to 76 to 80~s at 8 and 6~s where the baseline rides the swing until a favourable phase. The velocity-closed arm crosses the entry plane at 0.05 to 0.06~m/s, the floor of the closing-speed ramp, the baseline and the rescaled arm at 0.08 to 0.10~m/s, because the inner loop follows the ramp instead of saturating against it. The rescaled arm ran without the velocity-state decay; its longest core-sweep blackout, 19~percent of one 10~s run, still docked.
+Fig.~\ref{fig:capture} and Table~\ref{tab:core} give the lateral offset at the entry plane and the time to dock. Configuration C had the smallest median offset at five of the six periods, 0.1 to 0.6~cm, and no trial above 0.8~cm. At 10~s the 0.3~cm median of B is smaller, but it includes a contact trial. The median offsets were 0.6 to 2.3~cm for D and 0.2 to 3.4~cm for the baseline. Every trial of C and D was within the 3~cm docking tolerance. \Bgt{} crossed the entry plane with median offsets of 1.9 to 5.7~cm, larger than the baseline at every period. An accurate velocity estimate applied through an incorrectly scaled law was therefore worse at the entry plane than no feedforward.
 
 \begin{figure}[t]
-  \centerline{\includegraphics[width=0.8\columnwidth]{figures/capture_and_time.png}}
-  \caption{Median and range over the cell of the lateral offset at the entry plane (left; hollow markers are the individual trials scored as contacts) and of the time to seat (right, docked trials only; a line is broken where no trial docked).}
+  \centerline{\includegraphics[width=\columnwidth]{figures/capture_and_time.png}}
+  \caption{Lateral offset at the entry plane (top) and time to dock (bottom, docked trials only), as the median and range over the trials at each period. Hollow markers are individual trials scored as contacts. A line is broken where no trial docked.}
   \label{fig:capture}
 \end{figure}
 
-Table~\ref{tab:ablation} prices the unit conversions of Section~\ref{sec:redesign}. With nothing converted the loop docks to 8~s but seats in about 42~s and misses two of three trials at 6~s, holding the standoff with the 2.8 to 3.2~cm RMS relative error its 28$^\circ$ lag predicts ($|1-H| = 0.46$ of the sway amplitude) while the handoff's velocity-match test never holds. Converting the position gains restores the outer loop and the 6~s cells latch, at offsets under 2~cm, but the seat time stays at 41 to 43~s because the fine-phase closing speed is still 0.07~m/s. Converting the speed limits as well makes the pure PI fast, 16 to 18~s, but at that speed its lag shows: two core trials never latch; under navigation error it docks in 15 of 18, the misses losing the markers in the coarse approach. The model feedforward, the $v_{\mathrm{ref}}/g$ term of Eq.~\eqref{eq:vloop}, removes the lag and gives arm C: every core trial clean, 18 to 24~s, and 16 of 18 under navigation error.
+The two corrected controllers docked in similar times, with medians of 18 to 24~s for C (one trial took 35~s) and 19 to 24~s for D. The baseline took 18 to 22~s from 20 to 10~s, and 76 to 80~s at 8 and 6~s, where it waited for a favourable phase of the sway. C crossed the entry plane at 0.05 to 0.06~m/s, the lowest value of the closing-speed limit, and the baseline and D at 0.08 to 0.10~m/s. D ran without the velocity-state decay.
 
-\subsection{Estimators and controllers under navigation error}
+\subsection{Unit conversions in the velocity loop}
 
-Replaying both estimators offline on the recorded measurement streams of four arm-B trials (20, 12, 10 and 8~s) with the navigation corrupted at the three levels, three seeds each, the slow part of the dock-velocity error tracks the injected bias for both: means over the twelve replays per level of 0.024 to 0.070~m/s against a bias of 0.023 to 0.076~m/s at the medium and high levels, correlation 0.6 to 0.9; at the low level the 0.8~cm/s bias sits at the estimators' own floor and the correlation falls to 0.3. The relative frame removes only the fast part, 1.4 to 1.6~cm/s against 4.0 to 4.3~cm/s, by not differentiating the injected white position error; the relative position error the controllers act on is 3.5 to 3.7~cm RMS for both.
+Table~\ref{tab:ablation} shows the effect of the unit conversions of Section~\ref{sec:redesign}. With no conversion (C$_\mathrm{none}$) the controller docked down to 8~s, but took about 42~s and failed in two of three trials at 6~s. In those trials the vehicle held the standoff with a relative error of 2.8 to 3.2~cm RMS, and the velocity check at the handoff was never satisfied. With the position gains converted (C$_\mathrm{gains}$) the trials at 6~s docked with offsets under 2~cm, but the docking time remained 41 to 43~s because the fine-phase closing speed was still 0.07~m/s. With the speed limits also converted (C$_\mathrm{noff}$) docking took 16 to 18~s, but two core trials did not dock, and 15 of 18 trials docked with navigation error. The three failures with navigation error lost the markers during the coarse approach. Adding the model feedforward gives configuration C, which docked without contact in every core trial in 18 to 24~s, and in 16 of 18 trials with navigation error.
 
-The live sweep feeds the corrupted navigation to the controllers as well as the estimators: arms A, B, C and D at 10 and 8~s, three bias levels and three phases, 72 trials, plus 54 for the ablation variants (Fig.~\ref{fig:nav}, Table~\ref{tab:ablation}). The arms separate on the bias. The reactive arm docks in 3 of 18 trials, two of them at the low level: its constant-position filter lives in the world frame through the vehicle pose and cannot follow a navigation frame that drifts even at 1~cm/s, so the relative geometry it regulates is wrong by tens of centimetres and the standoff is never satisfied (Section~\ref{sec:discussion}). The original feedforward docks in 4 of 18, all at the low level; at the medium level its constant-velocity filter absorbs the drift as dock velocity, the open-loop law drives the vehicle at the dock velocity plus the bias, and four of six trials left the dock altogether, climbing toward the surface until the run was stopped (scored as contacts, since each crossed the aperture boundary first). The velocity-closed feedforward docks in 16 of 18 (Wilson interval 0.67 to 0.97) against 4 of 18 and 3 of 18 ($p < 10^{-3}$ for either contrast), because the bias enters the setpoint and the measured vehicle velocity alike and cancels in the loop error; its entry offsets stay at 0.3 to 0.4~cm median through the low and medium levels. The rescaled open-loop arm also docks in 16 of 18: it carries the bias into the command at one times its size, where the original carried it at 2.7 times, and the position feedback holds the offset the bias leaves, $b_v / (K_p g)$ with the position gain, 4.6~cm at the high level's stationary deviation but less over a fine phase, where the realised bias is smaller; the cost is 1.3 to 1.7~cm median offsets. The sweep does not separate the two repairs ($p = 1$). Both arm C misses are at the 10~s period under the 10~cm/s drift, where the fix meets the estimator's own limit: the world-frame filter must carry sway plus drift, above its 0.2~m/s velocity bound about 30~percent of the time in this realisation, so the velocity state sits on the bound and the world-frame estimate drifts metres from the dock while the markers stay in view (no blackout, no demotion in either miss). The rescaled arm's two misses are both at 10~s and the same start phase, one at the medium level, where the open-loop law carried the bias into an over-swing that lost the markers for 30~percent of the run, and one at the high level, where it was demoted once and crossed the aperture without latching; all four misses share one cell of the single bias realisation. The bound was sized for the dock's own motion and is kept fixed across arms here.
+\subsection{Navigation velocity bias}
 
-\begin{figure}[t]
-  \centerline{\includegraphics[width=0.64\columnwidth]{figures/nav_heatmap.png}}
-  \caption{Docked fraction under first-order Gauss-Markov navigation error ($\tau_b = 30$~s, 1~mm white position noise, one seed) by arm and bias level, three sway phases per cell; the level-none column is the core sweep (six trials for arm B at 8~s).}
-  \label{fig:nav}
-\end{figure}
+\emph{Offline replay.} Both estimators were replayed on the recorded measurements of four configuration-B trials, with the navigation corrupted at the three levels and three seeds each. For both estimators the slow part of the dock-velocity error followed the injected bias. At the medium and high levels the mean error was 0.024 to 0.070~m/s for a bias of 0.023 to 0.076~m/s, with a correlation of 0.6 to 0.9. The relative-frame estimator reduced only the fast part of the error, to 1.4 to 1.6~cm/s from 4.0 to 4.3~cm/s.
+
+\begin{table}[t]
+  \caption{Closed-loop navigation sweep: trials docked out of six at each bias level ($\tau_b = 30$~s, 1~mm white position noise, one seed, 10 and 8~s periods, three start phases).}
+  \label{tab:nav}
+  \centering
+  \footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $\sigma_b$ [m/s] & 0.01 & 0.03 & 0.10 & Total \\
+    \midrule
+    A reactive & 2 & 1 & 0 & 3 of 18 \\
+    B original & 4 & 0 & 0 & 4 of 18 \\
+    C velocity-closed & 6 & 6 & 4 & 16 of 18 \\
+    D rescaled & 6 & 5 & 5 & 16 of 18 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\emph{Closed-loop sweep.} Configurations A, B, C and D were run at 10 and 8~s with three bias levels and three phases (72 trials, Table~\ref{tab:nav}), and the variants of C in a further 54 trials (Table~\ref{tab:ablation}). The baseline (A) docked in 3 of 18 trials. Its constant-position filter holds the dock position in the world frame, using the vehicle pose. When the navigation frame drifts, even at 1~cm/s, the relative position that the controller regulates is wrong by tens of centimetres and the standoff conditions are not met. The original design (B) docked in 4 of 18 trials, all at the low level. At the medium level its filter included the drift in the dock velocity estimate, and the open-loop law passed it to the vehicle. Four of six trials then left the dock and climbed towards the surface until the trial was stopped. These were scored as contacts, because each crossed the aperture boundary first.
+
+Configuration C docked in 16 of 18 trials (Wilson interval 0.67 to 0.97), against 4 of 18 for B and 3 of 18 for A ($p < 10^{-3}$ for either comparison). Its median entry offset stayed at 0.3 to 0.4~cm at the low and medium levels. Configuration D also docked in 16 of 18. It passes the bias to the vehicle at its own size, where the original design passed 2.7 times the bias, and the position feedback holds the resulting offset of $b_v / (K_p g)$. The median offsets of D were 1.3 to 1.7~cm. The sweep does not separate C from D ($p = 1$).
+
+All four failures of C and D were at the 10~s period. Both failures of C were at the high level. There the world-frame filter must represent the sway and the drift together, which exceeded its 0.2~m/s velocity bound for about 30~percent of the time, and the estimate drifted metres from the dock while the markers stayed in view. One failure of D was at the medium level, where the bias caused an over-swing that lost the markers, and one at the high level, where the vehicle crossed the aperture boundary without docking.
 
 \subsection{Velocity noise and ping rate}
 
-At 10~Hz the noise level does not resolve: 17, 17 and 16 of 18 trials dock without contact at 0.005, 0.02 and 0.04~m/s, 50 of 54 (Wilson interval 0.82 to 0.97) against 18 of 18 with exact navigation ($p = 0.57$), with median seat times of 25, 25 and 26~s, about 5~s above the core sweep, and every clean trial within 2.4~cm laterally at the entry plane. At 4~Hz the counts still do not separate from 10~Hz (15 and 14 of 18 clean at the low and high levels, $p = 0.11$ pooled), but the time does: the hold alone, at the datasheet noise, raises the median seat time to 39~s (rank-sum $p < 10^{-4}$) and the largest noise to 55~s ($p = 0.02$). The time is spent at the standoff, where the median wait for the handoff grows from 3 to 7~s at 10~Hz to 13 and 32~s: the RMS of the vehicle's true velocity at time scales under 1~s is 0.11~m/s in every 10~Hz block and 0.14 to 0.15~m/s at 4~Hz, beside the 0.15~m/s velocity-match limit, and two trials of the last block left it only as the 200~s budget ran out. Five trials crossed the aperture boundary after a demotion; three then docked. In six of the eight that did not dock, the other two included, the dock estimate went unhealthy and the coarse approach held with zero command to the timeout, in four different blocks; the cause was not isolated and these counts do not tie it to the noise.
+At 10~Hz the three noise levels gave similar results. Configuration C docked without contact in 17, 17 and 16 of 18 trials at 0.005, 0.02 and 0.04~m/s. The total of 50 of 54 (Wilson interval 0.82 to 0.97) is not significantly different from the 18 of 18 with exact navigation ($p = 0.57$). The median docking times were 25, 25 and 26~s, about 5~s longer than in the core sweep, and every contact-free trial was within 2.4~cm laterally at the entry plane.
+
+At 4~Hz, 15 and 14 of 18 trials were contact-free at the lowest and highest noise levels. The pooled count is not significantly different from 10~Hz ($p = 0.11$), but docking took longer. The median docking time was 39~s at the lowest level (rank-sum $p < 10^{-4}$ against 10~Hz) and 55~s at the highest ($p = 0.02$ against the lowest level at 4~Hz). The additional time was spent at the standoff. The median wait for the handoff was 3 to 7~s at 10~Hz, and 13 and 32~s at 4~Hz. At the standoff, the RMS of the vehicle's true velocity at time scales below 1~s was 0.11~m/s in every 10~Hz block and 0.14 to 0.15~m/s at 4~Hz, which is close to the 0.15~m/s limit of the handoff velocity check. Two trials of the high-noise 4~Hz block left the standoff only as the 200~s limit was reached.
+
+Over the 90 trials, five crossed the aperture boundary after a demotion, and three of these then docked. Eight trials did not dock. In six of them, in four different blocks, the filter stopped reporting a healthy estimate and the coarse controller commanded zero until the timeout. We did not isolate the cause, and these counts do not show that it is related to the noise.
